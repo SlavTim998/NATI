@@ -1,0 +1,17 @@
+[package]
+name = "nati"
+version = "1.0.19-12.26.2.beta"
+edition = "2021"
+[dependencies]
+egui="0.31.1"
+lzma-rust2 = {version="=0.13.0",default-features=false,features=["std","encoder"]}
+sha2="0.10"
+flate2="1"
+anyhow="1"
+tempfile="3"
+[target.'cfg(windows)'.dependencies]
+eframe={version="0.31.1",default-features=false,features=["default_fonts","glow"]}
+rfd="0.15"
+[profile.release]
+strip=true
+opt-level=2
