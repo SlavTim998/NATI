@@ -16,6 +16,16 @@ fn roundtrip() -> anyhow::Result<()> {
         let r = pack(&[p.clone()], &arc, level, &mut tick)?;
         assert!(r.packed < 10000);
         assert_eq!(unpack(&arc, None, &mut tick)?.files, 2);
+        let check = unpack(&arc, None, &mut tick)?;
+        assert_eq!(check.members, r.members);
+        assert!(check
+            .members
+            .iter()
+            .any(|e| e.path == "Данные/empty" && e.bytes.is_none()));
+        assert!(check
+            .members
+            .iter()
+            .any(|e| e.path == "Данные/a" && e.bytes == Some(0)));
         let out = unpack(&arc, Some(t.path()), &mut tick)?.path.join("Данные");
         assert_eq!(fs::read_to_string(out.join("b.txt"))?, data);
         assert!(out.join("empty").is_dir());

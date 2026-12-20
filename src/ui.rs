@@ -77,7 +77,169 @@ enum Event {
     End(Result<Report, String>),
 }
 #[derive(Default)]
+struct Browser {
+    query: String,
+    matches: Vec<usize>,
+    reset: bool,
+}
+impl Browser {
+    fn filter(&mut self, r: &Report) {
+        let q = self.query.trim().to_lowercase();
+        self.matches.clear();
+        if !q.is_empty() {
+            self.matches.extend(
+                r.members
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, f)| f.path.to_lowercase().contains(&q).then_some(i)),
+            );
+        }
+        self.reset = true;
+    }
+    fn show(&mut self, ui: &mut Ui, card: Rect, report: Option<&Report>, busy: bool) {
+        let x = card.left();
+        let right = card.right();
+        let w = card.width();
+        let y = card.top() + 83.;
+        ui.painter()
+            .rect_filled(rect(x, y, w, card.bottom() - y), 14, WHITE);
+        text(ui, x + 18., y + 26., "Содержимое архива", 18., INK);
+        let Some(r) = report else {
+            text_center(
+                ui,
+                pos2(card.center().x, (y + 48. + card.bottom()) / 2.),
+                if busy {
+                    "Читаем список файлов…"
+                } else {
+                    "Повторите чтение или выберите другой архив"
+                },
+                15.,
+                SUB,
+            );
+            return;
+        };
+        let search = rect(right - 226., y + 10., 208., 32.);
+        let edit = ui.put(
+            search,
+            TextEdit::singleline(&mut self.query)
+                .hint_text("Поиск по имени или пути")
+                .margin(vec2(9., 6.))
+                .desired_width(208.),
+        );
+        if edit.changed() {
+            self.filter(r)
+        }
+        let filtered = !self.query.trim().is_empty();
+        let total = if filtered {
+            self.matches.len()
+        } else {
+            r.members.len()
+        };
+        text(ui, x + 218., y + 26., total, 15., TEAL);
+        let kind = right - 205.;
+        let bytes = right - 116.;
+        ui.painter()
+            .rect_filled(rect(x + 8., y + 52., w - 16., 30.), 5, BG);
+        for (xx, label) in [(x + 20., "Имя и путь"), (kind, "Тип"), (bytes, "Размер")]
+        {
+            text(ui, xx, y + 67., label, 13., SUB);
+        }
+        let area = rect(x + 8., y + 86., w - 16., card.bottom() - y - 94.);
+        if total == 0 {
+            text_center(ui, area.center(), "Совпадений нет", 15., SUB);
+            return;
+        }
+        ui.scope_builder(UiBuilder::new().max_rect(area), |ui| {
+            ui.set_clip_rect(area);
+            ui.spacing_mut().item_spacing.y = 0.;
+            let mut view = ScrollArea::vertical()
+                .id_salt("archive-list")
+                .auto_shrink([false, false]);
+            if std::mem::take(&mut self.reset) {
+                view = view.vertical_scroll_offset(0.);
+            }
+            view.show_rows(ui, 46., total, |ui, range| {
+                for idx in range {
+                    let f = &r.members[if filtered { self.matches[idx] } else { idx }];
+                    let (row, response) =
+                        ui.allocate_exact_size(vec2(ui.available_width(), 46.), Sense::hover());
+                    let cy = row.center().y;
+                    if response.hovered() {
+                        ui.painter().rect_filled(row, 6, PALE);
+                    }
+                    response.on_hover_text(&f.path);
+                    let (dir, name) = f.path.rsplit_once('/').unwrap_or(("", &f.path));
+                    let ext = name.rsplit_once('.').map_or("", |(_, e)| e);
+                    let folder = f.bytes.is_none();
+                    let ty = if folder {
+                        "Папка".to_owned()
+                    } else if ext.is_empty() || ext.chars().count() > 7 {
+                        "Файл".to_owned()
+                    } else {
+                        ext.to_uppercase()
+                    };
+                    let color = match ty.as_str() {
+                        "Папка" => Color32::from_rgb(235, 161, 45),
+                        "PNG" | "JPG" | "JPEG" | "SVG" => Color32::from_rgb(136, 96, 201),
+                        "PDF" | "MP4" => Color32::from_rgb(214, 85, 80),
+                        "DOCX" | "TXT" | "MD" => Color32::from_rgb(61, 124, 212),
+                        _ => TEAL,
+                    };
+                    let p = ui.painter();
+                    if folder {
+                        p.rect_filled(rect(x + 19., cy - 10., 10., 6.), 2, color);
+                        p.rect_filled(rect(x + 19., cy - 7., 22., 16.), 3, color);
+                    } else {
+                        p.rect_filled(rect(x + 21., cy - 10., 16., 20.), 3, color);
+                        for dy in [-3., 2.] {
+                            p.hline(x + 25. ..=x + 33., cy + dy, Stroke::new(1.5, WHITE));
+                        }
+                    }
+                    let label = |left, top, width, height, s: &str, sz, col| {
+                        let a = rect(left, top, width, height);
+                        p.with_clip_rect(a.intersect(ui.clip_rect())).text(
+                            a.left_center(),
+                            Align2::LEFT_CENTER,
+                            s,
+                            FontId::proportional(sz),
+                            col,
+                        );
+                    };
+                    label(
+                        x + 53.,
+                        cy - if dir.is_empty() { 11. } else { 20. },
+                        kind - x - 65.,
+                        22.,
+                        name,
+                        15.,
+                        INK,
+                    );
+                    if !dir.is_empty() {
+                        label(x + 53., cy + 2., kind - x - 65., 17., dir, 12., SUB);
+                    }
+                    label(kind, cy - 11., 80., 22., &ty, 13., SUB);
+                    label(
+                        bytes,
+                        cy - 11.,
+                        100.,
+                        22.,
+                        &f.bytes.map(size).unwrap_or_else(|| "—".into()),
+                        14.,
+                        INK,
+                    );
+                    p.hline(x + 13. ..=right - 18., cy + 22., Stroke::new(1., BG));
+                }
+            });
+        });
+    }
+}
+
+#[derive(Default)]
 struct App {
+    browser: Browser,
+    pending: bool,
+    inspecting: bool,
+
     paths: Vec<PathBuf>,
     archive: Option<PathBuf>,
     mode: usize,
@@ -93,6 +255,12 @@ struct App {
 impl App {
     fn clear(&mut self) {
         self.report = None;
+        self.browser = Browser {
+            reset: true,
+            ..Default::default()
+        };
+        self.pending = false;
+        self.inspecting = false;
         self.error.clear();
         self.scroll = 0
     }
@@ -107,7 +275,8 @@ impl App {
                 .extension()
                 .is_some_and(|s| s.eq_ignore_ascii_case("nati"))
             {
-                self.archive = Some(p)
+                self.archive = Some(p);
+                self.pending = true
             } else {
                 self.error = "Выберите архив с расширением .nati".into()
             }
@@ -130,11 +299,12 @@ impl App {
             }
         }
     }
-    fn run(&mut self, ctx: Context) {
+    fn run(&mut self, ctx: Context, inspect: bool) {
+        let mode = if inspect { 2 } else { self.mode };
         #[cfg(not(windows))]
         let target: PathBuf = PathBuf::new();
         #[cfg(windows)]
-        let target = match self.mode {
+        let target = match mode {
             0 => {
                 let stem = self.paths[0]
                     .file_stem()
@@ -175,7 +345,7 @@ impl App {
         self.rx = Some(rx);
         let paths = self.paths.clone();
         let arc = self.archive.clone();
-        let mode = self.mode;
+        self.inspecting = inspect;
         let level = [1, 6, 9][self.level];
         std::thread::spawn(move || {
             let mut last = Instant::now();
@@ -211,7 +381,12 @@ impl App {
                 Ok(Event::End(result)) => {
                     self.rx = None;
                     match result {
-                        Ok(r) => self.report = Some(r),
+                        Ok(r) => {
+                            if self.mode == 0 {
+                                self.archive = Some(r.path.clone());
+                            }
+                            self.report = Some(r);
+                        }
                         Err(e) => self.error = e,
                     }
                 }
@@ -221,6 +396,9 @@ impl App {
                 }
                 _ => break,
             }
+        }
+        if self.pending && self.rx.is_none() && self.mode != 0 {
+            self.run(ctx.clone(), true);
         }
         let busy = self.rx.is_some();
         if busy && ctx.input(|i| i.viewport().close_requested()) {
@@ -274,8 +452,11 @@ impl App {
                         },
                     ) && !busy
                     {
-                        self.mode = i;
-                        self.clear()
+                        if self.mode != i {
+                            self.mode = i;
+                            self.clear();
+                            self.pending = i != 0 && self.archive.is_some();
+                        }
                     }
                     if active {
                         ui.painter()
@@ -289,7 +470,15 @@ impl App {
                     ui,
                     x,
                     42.,
-                    ["Новый архив", "Распаковка", "Проверка архива"][m],
+                    [
+                        if self.report.is_some() {
+                            "Архив создан"
+                        } else {
+                            "Новый архив"
+                        },
+                        "Просмотр и распаковка",
+                        "Проверка архива",
+                    ][m],
                     30.,
                     INK,
                 );
@@ -298,8 +487,12 @@ impl App {
                     x,
                     79.,
                     [
-                        "Соберите файлы и папки в один архив .nati",
-                        "Файлы появятся в отдельной папке",
+                        if self.report.is_some() {
+                            "Проверьте список упакованных файлов"
+                        } else {
+                            "Соберите файлы и папки в один архив .nati"
+                        },
+                        "Просмотрите файлы перед извлечением в отдельную папку",
                         "Проверка содержимого без записи на диск",
                     ][m],
                     15.,
@@ -308,8 +501,29 @@ impl App {
                 if busy {
                     ui.disable()
                 }
-                let list = rect(x, 111., width, h - 339.);
-                ui.painter().rect_filled(list, 15, WHITE);
+                if m == 0
+                    && button(
+                        ui,
+                        rect(w - 207., 22., 175., 38.),
+                        "Открыть .nati",
+                        TEAL,
+                        PALE,
+                    )
+                {
+                    #[cfg(windows)]
+                    if let Some(path) = rfd::FileDialog::new()
+                        .add_filter("NATI", &["nati"])
+                        .pick_file()
+                    {
+                        self.mode = 1;
+                        self.add(vec![path]);
+                    }
+                }
+                let browsing = m > 0 && self.archive.is_some() || m == 0 && self.report.is_some();
+                let list = rect(x, 111., width, h - if browsing { 264. } else { 339. });
+                if !browsing {
+                    ui.painter().rect_filled(list, 15, WHITE);
+                }
                 let count = if m == 0 {
                     self.paths.len()
                 } else {
@@ -357,6 +571,48 @@ impl App {
                     ) {
                         self.choose(false)
                     }
+                } else if browsing {
+                    let top = rect(x, 111., width, 69.);
+                    ui.painter().rect_filled(top, 14, WHITE);
+                    logo(ui.painter(), pos2(x + 34., 145.), 16., TEAL);
+                    let path = self.archive.as_ref().unwrap();
+                    clipped(
+                        ui,
+                        rect(x + 64., 119., width - 260., 25.),
+                        &path.file_name().unwrap_or_default().to_string_lossy(),
+                        17.,
+                        INK,
+                    );
+                    let hint = if let Some(r) = &self.report {
+                        format!(
+                            "{}   •   Папок: {}   •   Файлов: {}",
+                            size(r.packed),
+                            r.members.len() - r.files as usize,
+                            r.files
+                        )
+                    } else {
+                        path.display().to_string()
+                    };
+                    clipped(ui, rect(x + 64., 145., width - 234., 22.), &hint, 13., SUB);
+                    if button(
+                        ui,
+                        rect(w - 200., 127., 150., 36.),
+                        if m == 0 {
+                            "К выбору файлов"
+                        } else {
+                            "Другой архив"
+                        },
+                        TEAL,
+                        PALE,
+                    ) {
+                        if m == 0 {
+                            self.clear()
+                        } else {
+                            self.choose(false)
+                        }
+                    }
+                    self.browser
+                        .show(ui, list, self.report.as_ref(), busy || self.pending);
                 } else {
                     let mut remove = None;
                     if m == 0 {
@@ -372,22 +628,9 @@ impl App {
                             self.paths.clear();
                             self.clear()
                         }
-                    } else if button(
-                        ui,
-                        rect(x + 15., 125., 170., 36.),
-                        "Выбрать другой",
-                        TEAL,
-                        PALE,
-                    ) {
-                        self.choose(false)
                     }
                     let rows = ((list.height() - 72.) / 45.) as usize;
-                    let names = self.report.as_ref().map(|r| &r.names);
-                    let total = if m == 0 {
-                        self.paths.len()
-                    } else {
-                        1 + names.map_or(0, Vec::len)
-                    };
+                    let total = self.paths.len();
                     let max = total.saturating_sub(rows);
                     if ui.rect_contains_pointer(list) {
                         let d = ui.input(|i| i.raw_scroll_delta.y);
@@ -414,14 +657,8 @@ impl App {
                     }
                     for (j, i) in (self.scroll..total).take(rows).enumerate() {
                         let y = 193. + 45. * j as f32;
-                        let path = if m == 0 {
-                            Some(&self.paths[i])
-                        } else if i == 0 {
-                            self.archive.as_ref()
-                        } else {
-                            None
-                        };
-                        let (s, meta, folder) = if let Some(p) = path {
+                        let (s, meta, folder) = {
+                            let p = &self.paths[i];
                             let dir = p.is_dir();
                             (
                                 p.file_name()
@@ -435,8 +672,6 @@ impl App {
                                 },
                                 dir,
                             )
-                        } else {
-                            (names.unwrap()[i - 1].clone(), String::new(), false)
                         };
                         ui.painter().hline(
                             (x + 18.)..=list.right() - 18.,
@@ -483,38 +718,39 @@ impl App {
                         self.clear()
                     }
                 }
-                let bottom = h - 205.;
-                if m == 0 {
-                    text(ui, x, bottom + 15., "Сжатие", 16., INK);
-                    let bw = (width - 116.) / 3.;
-                    for (i, s) in ["Быстро", "Баланс", "Максимум"].iter().enumerate()
-                    {
-                        let on = self.level == i;
-                        if button(
-                            ui,
-                            rect(x + 100. + i as f32 * (bw + 8.), bottom - 4., bw, 40.),
-                            s,
-                            if on { WHITE } else { SUB },
-                            if on { INK } else { WHITE },
-                        ) {
-                            self.level = i
+                if !browsing {
+                    let bottom = h - 205.;
+                    if m == 0 {
+                        text(ui, x, bottom + 15., "Сжатие", 16., INK);
+                        let bw = (width - 116.) / 3.;
+                        for (i, s) in ["Быстро", "Баланс", "Максимум"].iter().enumerate()
+                        {
+                            let on = self.level == i;
+                            if button(
+                                ui,
+                                rect(x + 100. + i as f32 * (bw + 8.), bottom - 4., bw, 40.),
+                                s,
+                                if on { WHITE } else { SUB },
+                                if on { INK } else { WHITE },
+                            ) {
+                                self.level = i
+                            }
                         }
+                    } else {
+                        text(
+                            ui,
+                            x,
+                            bottom + 12.,
+                            if m == 1 {
+                                "Существующие файлы останутся на месте"
+                            } else {
+                                "Поддерживаются форматы NATI v2 и v3"
+                            },
+                            15.,
+                            SUB,
+                        )
                     }
-                } else {
-                    text(
-                        ui,
-                        x,
-                        bottom + 12.,
-                        if m == 1 {
-                            "Существующие файлы останутся на месте"
-                        } else {
-                            "Поддерживаются форматы NATI v2 и v3"
-                        },
-                        15.,
-                        SUB,
-                    )
                 }
-
                 let top = h - 136.;
                 if busy {
                     clipped(ui, rect(x, top, width, 26.), &self.label, 14., INK);
@@ -556,7 +792,11 @@ impl App {
                         h - 46.,
                         format!(
                             "{}   •   Файлов {}",
-                            ["Создано", "Готово", "Проверено"][m],
+                            if self.inspecting {
+                                "Проверено"
+                            } else {
+                                ["Создано", "Готово", "Проверено"][m]
+                            },
                             r.files
                         ),
                         15.,
@@ -591,15 +831,29 @@ impl App {
                     if button(
                         ui,
                         rect(w - 264., h - 71., 232., 49.),
-                        ["Создать архив", "Распаковать", "Проверить"][m],
+                        if self.pending || (m == 1 && self.report.is_none() && count > 0) {
+                            "Прочитать архив"
+                        } else if m == 0 && browsing {
+                            "Новый архив"
+                        } else {
+                            ["Создать архив", "Распаковать", "Проверить"][m]
+                        },
                         if ready { WHITE } else { SUB },
                         if ready { TEAL } else { EDGE },
                     ) && ready
                     {
-                        self.run(ctx.clone())
+                        if m == 0 && browsing {
+                            self.paths.clear();
+                            self.clear();
+                        } else if !self.pending {
+                            self.run(ctx.clone(), m == 1 && self.report.is_none());
+                        }
                     }
                 }
             });
+        if self.pending {
+            ctx.request_repaint();
+        }
         if busy {
             Area::new(Id::new("cancel"))
                 .fixed_pos(pos2(
@@ -653,7 +907,7 @@ pub fn start(paths: Vec<PathBuf>) {
         }
     }
     let viewport = ViewportBuilder::default()
-        .with_inner_size([976., 700.])
+        .with_inner_size([1040., 760.])
         .with_min_inner_size([840., 610.])
         .with_icon(IconData {
             rgba: icon,
@@ -693,10 +947,38 @@ pub fn start(paths: Vec<PathBuf>) {
 #[test]
 fn preview() {
     let ctx = Context::default();
+    ctx.set_visuals(Visuals::light());
     let mut app = App {
         level: 1,
         ..Default::default()
     };
+    if std::env::var_os("NATI_PREVIEW").is_some() {
+        let path = PathBuf::from("Проект.nati");
+        let members = [
+            ("Документы", None),
+            ("Фото", None),
+            ("Документы/План поездки.pdf", Some(318345)),
+            ("Фото/Закат.jpg", Some(2400012)),
+            ("Бюджет.xlsx", Some(12345)),
+            ("Заметки.txt", Some(3000)),
+        ]
+        .into_iter()
+        .map(|(name, bytes)| nati::Member {
+            path: name.into(),
+            bytes,
+        })
+        .collect();
+        app.mode = 1;
+        app.archive = Some(path.clone());
+        app.inspecting = true;
+        app.report = Some(Report {
+            raw: 2733702,
+            packed: 2500300,
+            files: 4,
+            path,
+            members,
+        });
+    }
     let input = RawInput {
         screen_rect: Some(rect(0., 0., 976., 700.)),
         ..Default::default()
@@ -793,4 +1075,50 @@ fn navigation() {
         }
         assert_eq!(app.mode, mode);
     }
+}
+#[test]
+fn filter_all_paths() {
+    let mut list = Browser::default();
+    let mut report = Report::default();
+    for i in 0..5010 {
+        report.members.push(nati::Member {
+            path: format!("Папка/Файл{i}.txt"),
+            bytes: Some(i),
+        });
+    }
+    list.query = "пАПка/файл5008".into();
+    list.filter(&report);
+    assert_eq!(list.matches, vec![5008]);
+    list.query = "нет".into();
+    list.filter(&report);
+    assert!(list.matches.is_empty());
+}
+#[test]
+fn preview_on_open() {
+    let t = tempfile::tempdir().unwrap();
+    let f = t.path().join("Отчёт.txt");
+    std::fs::write(&f, "abc").unwrap();
+    let arc = t.path().join("a.nati");
+    nati::pack(&[f], &arc, 1, &mut |_, _| Ok(())).unwrap();
+    let mut app = App {
+        mode: 1,
+        ..Default::default()
+    };
+    app.add(vec![arc]);
+    let ctx = Context::default();
+    for _ in 0..100 {
+        let _ = ctx.run(
+            RawInput {
+                screen_rect: Some(rect(0., 0., 840., 610.)),
+                ..Default::default()
+            },
+            |ctx| app.draw(ctx),
+        );
+        if app.report.is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert_eq!(app.report.unwrap().members[0].bytes, Some(3));
+    assert_eq!(std::fs::read_dir(t.path()).unwrap().count(), 2);
 }

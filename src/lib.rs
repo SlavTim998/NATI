@@ -14,13 +14,18 @@ const MAX: u64 = 1 << 40;
 const DIR: u64 = u64::MAX;
 const CHUNK: usize = 1 << 20;
 pub type Tick<'a> = dyn FnMut(f32, &str) -> Result<()> + 'a;
+#[derive(Debug, PartialEq, Eq)]
+pub struct Member {
+    pub path: String,
+    pub bytes: Option<u64>,
+}
 #[derive(Default, Debug)]
 pub struct Report {
     pub raw: u64,
     pub packed: u64,
     pub files: u32,
     pub path: PathBuf,
-    pub names: Vec<String>,
+    pub members: Vec<Member>,
 }
 pub fn size(n: u64) -> String {
     let mut v = n as f64;
@@ -53,7 +58,7 @@ impl Report {
                 size(diff)
             )
         };
-        format!("{} → {}    •    {text}", size(self.raw), size(self.packed))
+        format!("Исходно {}    •    Архив {}    •    {text}", size(self.raw), size(self.packed))
     }
 }
 fn safe(s: &str) -> Result<()> {
@@ -213,6 +218,10 @@ pub fn pack(paths: &[PathBuf], target: &Path, preset: u32, tick: &mut Tick) -> R
             .as_nanos()
             .min(u64::MAX as u128) as u64;
         z.write_all(&ns.to_le_bytes())?;
+        rep.members.push(Member {
+            path: e.name.clone(),
+            bytes: (e.len != DIR).then_some(e.len),
+        });
         if e.len == DIR {
             continue;
         }
@@ -349,6 +358,13 @@ pub fn unpack(archive: &Path, parent: Option<&Path>, tick: &mut Tick) -> Result<
         }
         let len = u64::from_le_bytes(bytes(&mut r)?);
         let time = u64::from_le_bytes(bytes(&mut r)?);
+        if i % 128 == 0 {
+            tick(0.22 + 0.78 * i as f32 / count as f32, &name)?;
+        }
+        rep.members.push(Member {
+            path: name.clone(),
+            bytes: (len != DIR).then_some(len),
+        });
         let path = stage.as_ref().map(|t| t.path().join(&name));
         if len == DIR {
             if let Some(p) = path {
@@ -360,9 +376,7 @@ pub fn unpack(archive: &Path, parent: Option<&Path>, tick: &mut Tick) -> Result<
         ensure!(len <= MAX - rep.raw, "Лимит 1 ТиБ");
         rep.raw += len;
         rep.files += 1;
-        if rep.names.len() < 5000 {
-            rep.names.push(name.clone())
-        }
+
         let mut out = path.map(File::create_new).transpose()?;
         let mut left = len;
         while left > 0 {

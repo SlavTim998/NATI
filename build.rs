@@ -22,11 +22,15 @@ fn main() {
     );
     let flags = if v[6] == "full" { 0 } else { 2 };
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    println!("cargo:rerun-if-changed=NATI.ico");
+    let icon = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
+        .join("NATI.ico").to_string_lossy().replace('\\', "/");
     let rc = out.join("version.rc");
     fs::write(
         &rc,
         format!(
             r#"
+101 ICON "{icon}"
 1 VERSIONINFO
 FILEVERSION {numeric}
 PRODUCTVERSION {numeric}

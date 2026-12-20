@@ -1436,7 +1436,7 @@ dependencies = [
 
 [[package]]
 name = "nati"
-version = "1.0.19-12.26.2.beta"
+version = "1.0.20-12.26.4.beta"
 dependencies = [
  "anyhow",
  "eframe",
