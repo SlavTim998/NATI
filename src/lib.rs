@@ -58,7 +58,11 @@ impl Report {
                 size(diff)
             )
         };
-        format!("Исходно {}    •    Архив {}    •    {text}", size(self.raw), size(self.packed))
+        format!(
+            "Исходно {}    •    Архив {}    •    {text}",
+            size(self.raw),
+            size(self.packed)
+        )
     }
 }
 fn safe(s: &str) -> Result<()> {
@@ -77,6 +81,7 @@ fn safe(s: &str) -> Result<()> {
         });
         ensure!(
             !x.is_empty()
+                && x.encode_utf16().count() <= 255
                 && !device
                 && !x.ends_with(['.', ' '])
                 && !x
@@ -170,13 +175,20 @@ pub fn pack(paths: &[PathBuf], target: &Path, preset: u32, tick: &mut Tick) -> R
         items.iter().map(|e| e.name.len()).sum::<usize>() <= 64 * CHUNK,
         "Превышен лимит имён"
     );
+    seen.clear();
     for e in &items {
+        ensure!(
+            seen.insert(e.name.to_lowercase()),
+            "Повтор пути без учёта регистра: {}",
+            e.name
+        );
         if e.len != DIR {
             ensure!(e.len <= MAX - rep.raw, "Лимит 1 ТиБ");
             rep.raw += e.len;
             rep.files += 1
         }
     }
+    drop(seen);
     items.sort_by_cached_key(|e| {
         (
             e.len != DIR,
@@ -248,6 +260,7 @@ pub fn pack(paths: &[PathBuf], target: &Path, preset: u32, tick: &mut Tick) -> R
     f.write_all(&sum)?;
     f.sync_all()?;
     rep.packed = end + 32;
+    tick(1., "Сохранение архива")?;
     tmp.persist_noclobber(target)?;
     Ok(rep)
 }
@@ -410,6 +423,7 @@ pub fn unpack(archive: &Path, parent: Option<&Path>, tick: &mut Tick) -> Result<
     ensure!(r.read(&mut b[..1])? == 0, "Лишние данные");
     drop(r);
     ensure!(input.read(&mut b[..1])? == 0, "Лишние блоки");
+    tick(1., "Завершение проверки")?;
     if let (Some(t), Some(base)) = (stage, parent) {
         let stem = archive.file_stem().context("Нет имени")?.to_string_lossy();
         let mut target = base.join(format!("{stem}_NATI"));

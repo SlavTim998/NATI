@@ -83,3 +83,39 @@ fn nested_and_empty() -> anyhow::Result<()> {
     assert!(result.path.join("a.zip/nested/folder").is_dir());
     Ok(())
 }
+
+#[test]
+fn cancel_before_commit() -> anyhow::Result<()> {
+    let t = tempfile::tempdir()?;
+    let f = t.path().join("файл.txt");
+    std::fs::write(&f, "пример")?;
+    let dest = t.path().join("a.nati");
+    let mut stop = |_: f32, stage: &str| {
+        anyhow::ensure!(
+            stage != "Сохранение архива" && stage != "Завершение проверки",
+            "cancel"
+        );
+        Ok(())
+    };
+    assert!(pack(&[f.clone()], &dest, 1, &mut stop).is_err());
+    assert!(!dest.exists());
+    pack(&[f], &dest, 1, &mut tick)?;
+    assert!(unpack(&dest, Some(t.path()), &mut stop).is_err());
+    assert_eq!(std::fs::read_dir(t.path())?.count(), 2);
+    Ok(())
+}
+#[test]
+fn existing_folder_is_preserved() -> anyhow::Result<()> {
+    let t = tempfile::tempdir()?;
+    let f = t.path().join("a");
+    std::fs::write(&f, b"new")?;
+    let dest = t.path().join("test.nati");
+    pack(&[f], &dest, 1, &mut tick)?;
+    let old = t.path().join("test_NATI");
+    std::fs::create_dir(&old)?;
+    std::fs::write(old.join("a"), b"old")?;
+    let r = unpack(&dest, Some(t.path()), &mut tick)?;
+    assert_eq!(std::fs::read(old.join("a"))?, b"old");
+    assert_eq!(std::fs::read(r.path.join("a"))?, b"new");
+    Ok(())
+}

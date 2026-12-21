@@ -24,7 +24,9 @@ fn main() {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     println!("cargo:rerun-if-changed=NATI.ico");
     let icon = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
-        .join("NATI.ico").to_string_lossy().replace('\\', "/");
+        .join("NATI.ico")
+        .to_string_lossy()
+        .replace('\\', "/");
     let rc = out.join("version.rc");
     fs::write(
         &rc,

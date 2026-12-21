@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+<mime-type type="application/x-nati"><comment>NATI archive</comment><comment xml:lang="ru">Архив NATI</comment><glob pattern="*.nati"/></mime-type>
+</mime-info>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 540">
+<defs>
+<linearGradient id="edge"><stop stop-color="#03807c"/><stop offset=".04" stop-color="#17c6aa"/><stop offset=".44" stop-color="#04a48d"/><stop offset=".49" stop-color="#31dbb5"/><stop offset=".52" stop-color="#009682"/><stop offset=".95" stop-color="#006568"/><stop offset="1" stop-color="#0ca897"/></linearGradient>
+<linearGradient id="top" x2=".8" y2="1"><stop stop-color="#a1ffe3"/><stop offset=".48" stop-color="#3aebbc"/><stop offset="1" stop-color="#00b99e"/></linearGradient>
+<linearGradient id="steel" x2=".8" y2=".6"><stop stop-color="white"/><stop offset=".6" stop-color="#dcfff8"/><stop offset="1" stop-color="#7ac6c0"/></linearGradient>
+<filter id="blur" x="-60%" y="-70%" width="220%" height="260%"><feGaussianBlur stdDeviation="17"/></filter>
+<path id="face" d="M111 153Q82 137 111 121L271 34Q300 19 329 34L489 121Q518 137 489 153L329 240Q300 255 271 240Z"/>
+<g id="layer">
+<path fill="url(#edge)" d="M96.5 137v29q0 8 14.5 16l160 87q29 15 58 0l160-87q14.5-8 14.5-16v-29Z"/>
+<use href="#face" fill="url(#top)" stroke="#d4fff2" stroke-width="2"/>
+</g>
+<g id="under"><use href="#layer"/><use href="#face" transform="translate(30 -17) scale(.9)" fill="#00545c" opacity=".8" filter="url(#blur)"/></g>
+<pattern id="grid" width="100" height="54" patternUnits="userSpaceOnUse"><path d="M0 0L100 54M100 0L0 54" stroke="#00937c" stroke-opacity=".16" fill="none"/></pattern>
+<clipPath id="lid"><use href="#face" y="27"/></clipPath></defs>
+<rect y="108" width="600" height="432" fill="url(#grid)"/>
+<use href="#face" y="260" filter="url(#blur)" fill="#006962" opacity=".28"/>
+<use href="#under" y="213" style="filter:brightness(.58)"/>
+<use href="#under" y="120" style="filter:brightness(.87)"/>
+<use href="#layer" y="27"/>
+<g clip-path="url(#lid)"><g transform="matrix(.96 .52 -.96 .52 300 164)">
+<path d="M-25 -124H25V32H-25Z" fill="#087667"/>
+<path d="M-19 -123V24M19 -123V24" stroke="#72ead0" stroke-dasharray="4 5"/>
+<path d="M-6 -122V5M6 -110V5" stroke="url(#steel)" stroke-width="14" stroke-dasharray="12 12"/>
+<rect x="-32" y="-25" width="64" height="68" rx="18" fill="#00584f"/>
+<rect x="-36" y="-31" width="64" height="68" rx="18" fill="url(#steel)" stroke="white" stroke-width="2"/>
+<path fill-rule="evenodd" id="pull" d="M-23 0Q-23 -9 -12 -9H6Q17 -9 17 0L27 85Q29 99 15 99H-21Q-35 99 -33 85ZM-16 60V83H10V60Z" fill="#016960"/>
+<use href="#pull" transform="translate(-6 -7)" style="filter:brightness(1.3)"/>
+<path fill-rule="evenodd" d="M-29 -7Q-29 -16 -18 -16H0Q11 -16 11 -7L21 78Q23 92 9 92H-27Q-41 92 -39 78ZM-22 53V76H4V53Z" fill="url(#steel)" stroke="white" stroke-width="2"/>
+<rect x="-21" y="-9" width="24" height="10" rx="4" fill="#579f95"/>
+</g></g>
+<g transform="matrix(1 -.54 0 1 370 455)" fill="white" font-family="monospace" font-size="24" font-weight="bold"><text>.nati</text></g>
+</svg>

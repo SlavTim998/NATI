@@ -283,7 +283,7 @@ impl App {
         }
     }
     fn choose(&mut self, _dir: bool) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             let d = rfd::FileDialog::new();
             if self.mode > 0 {
@@ -301,9 +301,9 @@ impl App {
     }
     fn run(&mut self, ctx: Context, inspect: bool) {
         let mode = if inspect { 2 } else { self.mode };
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "linux")))]
         let target: PathBuf = PathBuf::new();
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         let target = match mode {
             0 => {
                 let stem = self.paths[0]
@@ -326,8 +326,23 @@ impl App {
                 out
             }
             1 => {
+                let Some(report) = &self.report else {
+                    return;
+                };
+                if !self.browser.query.trim().is_empty() {
+                    let result=rfd::MessageDialog::new()
+                    .set_title("Распаковать весь архив?")
+                    .set_description(format!("Поиск изменяет только список. Будут извлечены все файлы ({}) общим размером {}.",report.files,size(report.raw)))
+                    .set_buttons(rfd::MessageButtons::OkCancel).show();
+                    if result != rfd::MessageDialogResult::Ok {
+                        return;
+                    }
+                }
                 let Some(p) = rfd::FileDialog::new()
-                    .set_title("Где создать папку для распаковки?")
+                    .set_title(format!(
+                        "Выберите папку для распаковки • {}",
+                        size(report.raw)
+                    ))
                     .pick_folder()
                 else {
                     return;
@@ -414,6 +429,9 @@ impl App {
                     .collect::<Vec<_>>()
             });
             if !dropped.is_empty() {
+                if dropped.len() > 1 {
+                    self.mode = 0;
+                }
                 if dropped.len() == 1
                     && dropped[0]
                         .extension()
@@ -510,7 +528,7 @@ impl App {
                         PALE,
                     )
                 {
-                    #[cfg(windows)]
+                    #[cfg(any(windows, target_os = "linux"))]
                     if let Some(path) = rfd::FileDialog::new()
                         .add_filter("NATI", &["nati"])
                         .pick_file()
@@ -811,7 +829,7 @@ impl App {
                             [
                                 "Меньше времени на сжатие",
                                 "Общий словарь для похожих файлов",
-                                "До 700 МиБ памяти на больших архивах",
+                                "Для больших архивов может понадобиться более 700 МиБ",
                             ][self.level],
                             14.,
                             SUB,
@@ -836,7 +854,7 @@ impl App {
                         } else if m == 0 && browsing {
                             "Новый архив"
                         } else {
-                            ["Создать архив", "Распаковать", "Проверить"][m]
+                            ["Создать архив", "Распаковать всё", "Проверить"][m]
                         },
                         if ready { WHITE } else { SUB },
                         if ready { TEAL } else { EDGE },
@@ -885,14 +903,14 @@ fn clipped(ui: &Ui, r: Rect, s: &str, sz: f32, c: Color32) {
             .on_hover_text(s);
     }
 }
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 impl eframe::App for App {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.draw(ctx)
     }
 }
-#[cfg(windows)]
-pub fn start(paths: Vec<PathBuf>) {
+#[cfg(any(windows, target_os = "linux"))]
+pub fn start(paths: Vec<PathBuf>) -> anyhow::Result<()> {
     let mut icon = vec![0u8; 64 * 64 * 4];
     for y in 0i32..64 {
         for x in 0i32..64 {
@@ -926,22 +944,19 @@ pub fn start(paths: Vec<PathBuf>) {
                 level: 1,
                 ..Default::default()
             };
-            if paths.first().is_some_and(|p| {
-                p.extension()
-                    .is_some_and(|s| s.eq_ignore_ascii_case("nati"))
-            }) {
+            if paths.len() == 1
+                && paths.first().is_some_and(|p| {
+                    p.extension()
+                        .is_some_and(|s| s.eq_ignore_ascii_case("nati"))
+                })
+            {
                 app.mode = 1
             }
             app.add(paths);
             Ok(Box::new(app))
         }),
     );
-    if let Err(e) = result {
-        rfd::MessageDialog::new()
-            .set_title("NATI")
-            .set_description(e.to_string())
-            .show();
-    }
+    result.map_err(|e| anyhow::anyhow!("{e}"))
 }
 #[cfg(test)]
 #[test]

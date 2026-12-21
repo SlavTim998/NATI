@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NATI — архиватор для Windows и Linux</title>
+<meta name="description" content="Скачайте NATI для Windows и Linux x64. Собирайте папки в архив .nati, проверяйте целостность и распаковывайте файлы с помощью NATI.">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style-5.css">
+<link rel="canonical" href="https://archive.mnati.online/">
+<meta property="og:title" content="NATI — архиватор для Windows и Linux">
+<meta property="og:image" content="https://archive.mnati.online/preview-5.png">
+<meta property="og:description" content="Создавайте, проверяйте и распаковывайте .nati на компьютере.">
+<body>
+<header><nav><a class="brand" href="./"><img src="logo.svg" width="36" alt="">NATI</a>
+<button class="toggle" type="button" aria-expanded="false" aria-controls="sections">Меню <span aria-hidden="true">☰</span></button><div id="sections"><a href="#features">Возможности</a><a href="#start">Как начать</a><a href="#linux">Linux</a><a href="#faq">Вопросы</a></div>
+<a class="git" href="https://github.com/SlavTim998/NATI">GitHub ↗</a></nav></header>
+<main>
+<div class="wash"><section class="hero"><div>
+<small><i></i> NATI 1.0.20.12.26.5.beta</small>
+<h1>Меньше места.<br><em>Больше порядка.</em></h1>
+<p>Соберите папку в архив <b>.nati</b> на Windows и распакуйте на Linux. Найдите нужный файл по имени и проверьте архив до извлечения.</p>
+<div class="actions"><a class="btn" download href="downloads/NATI-Setup-1.0.20.12.26.5.beta-x64.exe"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M1 4L11 2.6V11H1ZM13 2.3L23 1V11H13ZM1 13H11V21.4L1 20ZM13 13H23V23L13 21.7Z"/></svg> Windows x64 <span>↓</span></a>
+<a class="btn alt" href="#linux">Linux x64 <span>↓</span></a></div>
+<div class="meta">Windows 10 и 11 · EXE без подписи &nbsp; / &nbsp; Linux · DEB и TAR.GZ</div>
+<a class="jump" href="#project">Проект и исходный код ↓</a></div>
+<img class="art" src="stack-4.svg" alt="" width="600" height="540"></section></div>
+<section id="features"><strong>Возможности</strong><h2>Что умеет NATI</h2>
+<div class="cols"><article><svg viewBox="0 0 32 32"><path d="M3 9 16 2 29 9 16 16Z M3 16 16 23 29 16M3 23 16 30 29 23"/></svg><h3>Сжатие LZMA2</h3>Общий словарь помогает сжимать похожие файлы, например таблицы и разные версии документа.</article>
+<article><svg viewBox="0 0 32 32"><path d="M16 2 28 7V14Q28 24 16 30Q4 24 4 14V7ZM10 15l4 4 8-8"/></svg><h3>Проверка SHA-256</h3>Проверьте архив перед отправкой или после скачивания, не распаковывая его на диск.</article>
+<article><svg viewBox="0 0 32 32"><path d="M3 7H9M16 7H29M3 16H19M26 16H29M3 25H6M13 25H29"/><circle cx="12" cy="7" r="3"/><circle cx="22" cy="16" r="3"/><circle cx="9" cy="25" r="3"/></svg><h3>Три режима</h3>Выберите «Быстро», если спешите, «Максимум» для плотного сжатия или «Баланс» на каждый день.</article></div></section>
+<div class="dark"><section id="start"><div><strong>Как начать</strong><h2>Создайте первый архив</h2>
+<ol><li>Откройте NATI через меню приложений или запустите ./nati на Linux.</li><li>Перетащите файлы в окно программы и выберите режим сжатия.</li><li>Нажмите «Создать архив» и укажите новое имя файла.</li></ol><a class="sample" href="downloads/NATI-demo.nati" download>Скачать пример .nati · 8 файлов ↓</a></div>
+<figure><a href="preview-5.png" aria-label="Открыть изображение интерфейса в полном размере"><img src="preview-5.png" loading="lazy" width="976" height="700" alt="В окне NATI видны имена и размеры файлов, папки и поле поиска"></a><figcaption>Просмотр архива перед распаковкой · <a href="preview-5.png">Увеличить ↗</a></figcaption></figure></section></div>
+<section id="linux"><div><strong>Linux · x86-64</strong><h2>В окне и в терминале</h2>
+<p>Установите DEB на системе с поддержкой пакетов Debian или распакуйте TAR.GZ и запустите <b>./nati</b>. Для окна нужны glibc 2.39+, OpenGL и X11 или Wayland.</p>
+<div class="actions"><a class="btn" download href="downloads/NATI-Linux-1.0.20.12.26.5.beta-x64.deb">Скачать DEB ↓</a><a class="btn alt" download href="downloads/NATI-Linux-1.0.20.12.26.5.beta-x64.tar.gz">Скачать TAR.GZ ↓</a></div>
+<div class="meta">Внутри обоих пакетов есть nati-cli. Она работает без графической среды и системной glibc.</div></div>
+<div class="console"><b>Попробуйте на примере из TAR.GZ</b><pre><span>$ </span>./nati-cli list NATI-demo.nati
+<span>$ </span>./nati-cli test NATI-demo.nati
+<span>$ </span>./nati-cli extract NATI-demo.nati</pre></div></section>
+<section id="project" aria-labelledby="repo-title">
+<div><strong>Проект на GitHub</strong>
+<h2 id="repo-title"><a href="https://github.com/SlavTim998/NATI">SlavTim998<span>/</span>NATI</a></h2>
+<p>NATI написан на Rust. В архиве этой бета-версии есть код обеих платформ, тесты и инструкции по сборке. Версия на GitHub может отличаться.</p>
+<a class="btn" download href="downloads/NATI-Source-1.0.20.12.26.5.beta.zip">Скачать исходники ↓</a>
+<a class="issue" href="https://github.com/SlavTim998/NATI/issues">Сообщить об ошибке ↗</a></div>
+<div class="files">
+<div><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="5" r="3"/><path d="M6 15V2M18 8Q18 15 8 16"/></svg>main <b>Rust</b></div>
+<a href="https://github.com/SlavTim998/NATI/blob/main/README.md">Инструкция по сборке <code>README.md ↗</code></a>
+<a href="https://github.com/SlavTim998/NATI/blob/main/src/lib.rs">Ядро архиватора <code>src/lib.rs ↗</code></a>
+<a href="https://github.com/SlavTim998/NATI/blob/main/src/ui.rs">Интерфейс <code>src/ui.rs ↗</code></a>
+<a href="https://github.com/SlavTim998/NATI/blob/main/tests/archive.rs">Тесты <code>tests/archive.rs ↗</code></a>
+</div></section>
+<section id="faq"><strong>Вопросы</strong><h2>Перед скачиванием</h2>
+<details><summary>Какие архивы открывает NATI?</summary>Программа создаёт файлы .nati формата v3 и читает v2 и v3. ZIP, RAR и NATI v1 открыть нельзя.</details>
+<details><summary>Почему архив почти не уменьшился?</summary>JPEG, видео и другие архивы уже сжаты. Дополнительная упаковка иногда даже увеличивает их размер. Для похожих текстов и таблиц выигрыш обычно больше.</details>
+<details><summary>Есть ли защита паролем?</summary>В этой версии нет шифрования. Проверка целостности помогает обнаружить повреждения, но не скрывает содержимое.</details>
+<details><summary>Что важно знать о бета-версии?</summary>Установщик Windows не подписан. Windows может показать предупреждение SmartScreen. Установка и запуск в Windows и работа окна в Linux пока не проверены на рабочем столе. Для выбора файлов на Linux нужен xdg-desktop-portal. Нужен драйвер с OpenGL. Сохраняйте оригиналы до проверки восстановленных файлов. Права доступа, ссылки и дополнительные потоки NTFS не сохраняются.</details>
+<details><summary>Как сверить загрузку?</summary>Скачайте <a href="downloads/SHA256SUMS.txt" download>список SHA-256</a>. В Linux выполните <code>sha256sum имя_файла</code>, в Windows PowerShell используйте <code>Get-FileHash имя_файла</code>. Сравните результат со строкой своего пакета.</details>
+<details><summary>Где найти распакованные файлы?</summary>В выбранном каталоге появится папка с окончанием _NATI. Команда extract без указания пути создаёт её в текущем каталоге. Поиск фильтрует список в окне, при распаковке извлекаются все файлы.</details>
+</section></main>
+<footer><nav><a class="brand" href="#"><img src="logo.svg" width="32" alt="">NATI</a><a class="git" href="https://github.com/SlavTim998/NATI">Исходный код ↗</a></nav></footer><script>
+const menu=document.querySelector('.toggle'), links=document.querySelector('#sections');
+function expand(open){menu.setAttribute('aria-expanded',String(open))}
+menu.addEventListener('click',()=>expand(menu.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('click',e=>{if(!menu.contains(e.target))expand(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){expand(false);menu.focus()}});
+document.querySelector('header').addEventListener('focusout',e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))expand(false)});
+document.documentElement.classList.add('js');
+</script></body></html>

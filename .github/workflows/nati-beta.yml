@@ -1,0 +1,20 @@
+name: Publish NATI beta
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/nati-beta.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish Windows and Linux beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd site/downloads && sha256sum -c SHA256SUMS.txt)
+          gh release create v1.0.20.12.26.5.beta --target "$GITHUB_SHA" --prerelease --title 'NATI 1.0.20.12.26.5.beta • Windows и Linux' --notes 'Графический архиватор для Windows и Linux x64, статическая nati-cli, исходники и сайт для DirectAdmin. Для окна Linux требуется glibc 2.39+. Установщик Windows без подписи. Запуск графических версий на рабочем столе ещё требует проверки.' site/downloads/* downloads/NATI-Site-DirectAdmin-beta5.zip

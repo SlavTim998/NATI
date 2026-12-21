@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NATI
+GenericName=Archive Manager
+GenericName[ru]=Архиватор
+Exec=nati %F
+Icon=nati
+Terminal=false
+Categories=Utility;Archiving;
+MimeType=application/x-nati;

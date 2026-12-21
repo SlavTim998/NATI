@@ -2,7 +2,7 @@ Unicode true
 Target amd64-unicode
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
-!define VERSION "1.0.20.12.26.4.beta"
+!define VERSION "1.0.20.12.26.5.beta"
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\NATI.Archiver"
 !define CLASS "Software\Classes\NATI.Archive"
 !define EXT "Software\Classes\.nati"
@@ -15,7 +15,7 @@ SetCompressor /SOLID lzma
 CRCCheck on
 ManifestDPIAware true
 BrandingText "NATI   /   ${VERSION}"
-VIProductVersion "1.0.13716.4"
+VIProductVersion "1.0.13716.5"
 VIAddVersionKey /LANG=1049 "ProductName" "NATI"
 VIAddVersionKey /LANG=1049 "CompanyName" "SlavTim998"
 VIAddVersionKey /LANG=1049 "FileDescription" "Установка NATI для Windows x64"
