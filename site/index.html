@@ -1,24 +1,24 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NATI — архиватор для Windows и Linux</title>
-<meta name="description" content="Скачайте NATI для Windows и Linux x64. Собирайте папки в архив .nati, проверяйте целостность и распаковывайте файлы с помощью NATI.">
-<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style-5.css">
+<title>NATI — архиватор для Windows, Linux и Android</title>
+<meta name="description" content="Скачайте NATI для Windows, Linux и Android x64. Собирайте папки в архив .nati, проверяйте целостность и распаковывайте файлы с помощью NATI.">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style-6.css">
 <link rel="canonical" href="https://archive.mnati.online/">
-<meta property="og:title" content="NATI — архиватор для Windows и Linux">
+<meta property="og:title" content="NATI — архиватор для Windows, Linux и Android">
 <meta property="og:image" content="https://archive.mnati.online/preview-5.png">
-<meta property="og:description" content="Создавайте, проверяйте и распаковывайте .nati на компьютере.">
+<meta property="og:description" content="Создавайте, проверяйте и распаковывайте .nati на компьютере и телефоне.">
 <body>
 <header><nav><a class="brand" href="./"><img src="logo.svg" width="36" alt="">NATI</a>
 <button class="toggle" type="button" aria-expanded="false" aria-controls="sections">Меню <span aria-hidden="true">☰</span></button><div id="sections"><a href="#features">Возможности</a><a href="#start">Как начать</a><a href="#linux">Linux</a><a href="#faq">Вопросы</a></div>
 <a class="git" href="https://github.com/SlavTim998/NATI">GitHub ↗</a></nav></header>
 <main>
 <div class="wash"><section class="hero"><div>
-<small><i></i> NATI 1.0.20.12.26.5.beta</small>
+<small><i></i> NATI · Публичная бета</small>
 <h1>Меньше места.<br><em>Больше порядка.</em></h1>
-<p>Соберите папку в архив <b>.nati</b> на Windows и распакуйте на Linux. Найдите нужный файл по имени и проверьте архив до извлечения.</p>
+<p>Соберите папку в архив <b>.nati</b> на Windows и распакуйте на Linux или Android. Найдите нужный файл по имени и проверьте архив до извлечения.</p>
 <div class="actions"><a class="btn" download href="downloads/NATI-Setup-1.0.20.12.26.5.beta-x64.exe"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M1 4L11 2.6V11H1ZM13 2.3L23 1V11H13ZM1 13H11V21.4L1 20ZM13 13H23V23L13 21.7Z"/></svg> Windows x64 <span>↓</span></a>
-<a class="btn alt" href="#linux">Linux x64 <span>↓</span></a></div>
-<div class="meta">Windows 10 и 11 · EXE без подписи &nbsp; / &nbsp; Linux · DEB и TAR.GZ</div>
+<a class="btn alt" href="#linux">Linux x64 <span>↓</span></a><a class="btn phone" href="#android">Android <span>↓</span></a></div>
+<div class="meta">Windows 10 и 11 · EXE без подписи &nbsp; / &nbsp; Linux · DEB и TAR.GZ &nbsp; / &nbsp; APK</div>
 <a class="jump" href="#project">Проект и исходный код ↓</a></div>
 <img class="art" src="stack-4.svg" alt="" width="600" height="540"></section></div>
 <section id="features"><strong>Возможности</strong><h2>Что умеет NATI</h2>
@@ -28,6 +28,11 @@
 <div class="dark"><section id="start"><div><strong>Как начать</strong><h2>Создайте первый архив</h2>
 <ol><li>Откройте NATI через меню приложений или запустите ./nati на Linux.</li><li>Перетащите файлы в окно программы и выберите режим сжатия.</li><li>Нажмите «Создать архив» и укажите новое имя файла.</li></ol><a class="sample" href="downloads/NATI-demo.nati" download>Скачать пример .nati · 8 файлов ↓</a></div>
 <figure><a href="preview-5.png" aria-label="Открыть изображение интерфейса в полном размере"><img src="preview-5.png" loading="lazy" width="976" height="700" alt="В окне NATI видны имена и размеры файлов, папки и поле поиска"></a><figcaption>Просмотр архива перед распаковкой · <a href="preview-5.png">Увеличить ↗</a></figcaption></figure></section></div>
+<section id="android"><div><strong>Android · 1.0.21.12.26.6.beta</strong><h2>Архив в телефоне</h2>
+<p>Выберите несколько файлов и сохраните их в одном .nati. Чтобы открыть архив с компьютера, нажмите «Открыть и проверить .nati», затем «Распаковать всё в папку».</p>
+<a class="btn" download href="downloads/NATI-Android-1.0.21.12.26.6.beta.apk">Скачать APK ↓</a>
+<div class="meta">Android 8.0+ · ARM64 и x86-64</div></div>
+<div class="note"><h3>Перед установкой</h3>Это первая бета для Android. Подпись APK проверена, запуск на телефоне ещё не тестировался. При извлечении действует лимит в 1 ГиБ и 10 000 объектов. Для временных копий потребуется свободное место.<br><a class="jump" href="https://github.com/SlavTim998/NATI/tree/main/android">Исходники Android ↗</a></div></section>
 <section id="linux"><div><strong>Linux · x86-64</strong><h2>В окне и в терминале</h2>
 <p>Установите DEB на системе с поддержкой пакетов Debian или распакуйте TAR.GZ и запустите <b>./nati</b>. Для окна нужны glibc 2.39+, OpenGL и X11 или Wayland.</p>
 <div class="actions"><a class="btn" download href="downloads/NATI-Linux-1.0.20.12.26.5.beta-x64.deb">Скачать DEB ↓</a><a class="btn alt" download href="downloads/NATI-Linux-1.0.20.12.26.5.beta-x64.tar.gz">Скачать TAR.GZ ↓</a></div>
@@ -38,8 +43,8 @@
 <section id="project" aria-labelledby="repo-title">
 <div><strong>Проект на GitHub</strong>
 <h2 id="repo-title"><a href="https://github.com/SlavTim998/NATI">SlavTim998<span>/</span>NATI</a></h2>
-<p>NATI написан на Rust. В архиве этой бета-версии есть код обеих платформ, тесты и инструкции по сборке. Версия на GitHub может отличаться.</p>
-<a class="btn" download href="downloads/NATI-Source-1.0.20.12.26.5.beta.zip">Скачать исходники ↓</a>
+<p>NATI написан на Rust. В архиве этой бета-версии есть код Windows и Linux, тесты и инструкции по сборке. Версия на GitHub может отличаться.</p>
+<a class="btn" download href="downloads/NATI-Source-1.0.20.12.26.5.beta.zip">Исходники для ПК ↓</a>
 <a class="issue" href="https://github.com/SlavTim998/NATI/issues">Сообщить об ошибке ↗</a></div>
 <div class="files">
 <div><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="5" r="3"/><path d="M6 15V2M18 8Q18 15 8 16"/></svg>main <b>Rust</b></div>
